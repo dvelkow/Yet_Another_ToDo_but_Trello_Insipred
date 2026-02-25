@@ -1,0 +1,31 @@
+{
+  "name": "todo-app",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Simple Todo App with Tasks and Ideas",
+  "devDependencies": {
+    "@electron/rebuild": "^4.0.2",
+    "electron": "^40.0.0",
+    "electron-builder": "^26.4.0"
+  },
+  "build": {
+    "appId": "com.todoapp.app",
+    "productName": "Todo App",
+    "win": {
+      "target": "portable"
+    },
+    "portable": {
+      "artifactName": "run.exe"
+    }
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.6.2"
+  }
+}

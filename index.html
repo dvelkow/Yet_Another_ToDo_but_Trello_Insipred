@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Задачи</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1a1a1a;
+      height: 100vh;
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      background: #222;
+      border-bottom: 1px solid #333;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .top-bar h1 {
+      color: #e63946;
+      font-weight: 300;
+      font-size: 22px;
+      letter-spacing: 2px;
+      margin-right: 10px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: #1a1a1a;
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .nav-tab {
+      padding: 8px 20px;
+      border: none;
+      background: transparent;
+      color: #777;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 500;
+    }
+
+    .nav-tab:hover {
+      color: #bbb;
+      background: #2a2a2a;
+    }
+
+    .nav-tab.active {
+      background: #e63946;
+      color: #fff;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-left: auto;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 18px;
+      font-weight: 300;
+      color: #fff;
+    }
+
+    .stat-item:first-child .stat-number {
+      color: #e63946;
+    }
+
+    .stat-label {
+      font-size: 9px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Input form */
+    .add-task-form {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      background: #232323;
+      border-bottom: 1px solid #333;
+      flex-shrink: 0;
+    }
+
+    .task-input-container {
+      flex: 1;
+      background: #1a1a1a;
+      border-radius: 8px;
+      border: 2px solid #3d3d3d;
+      padding: 10px 14px;
+      transition: border-color 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-input-container:focus-within {
+      border-color: #e63946;
+    }
+
+    #taskInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    #taskInput::placeholder {
+      color: #555;
+    }
+
+    .pasted-images {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pasted-image-preview {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid #3d3d3d;
+    }
+
+    .pasted-image-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pasted-image-preview .remove-image {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 14px;
+      height: 14px;
+      background: #e63946;
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #e63946;
+    }
+
+    .checkbox-group label {
+      color: #888;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #e63946;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #c1121f;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* ===== BOARD VIEW ===== */
+    .board {
+      flex: 1;
+      display: flex;
+      gap: 16px;
+      padding: 16px 24px;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+
+    .column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #232323;
+      border-radius: 12px;
+      border: 1px solid #333;
+      overflow: hidden;
+    }
+
+    .column-header {
+      padding: 16px 20px;
+      background: #232323;
+      border-bottom: 2px solid #2d2d2d;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .column-header .count {
+      background: #3d3d3d;
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .column-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      transition: background-color 0.2s;
+    }
+
+    .column-body::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .column-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .column-body::-webkit-scrollbar-thumb {
+      background: #3d3d3d;
+      border-radius: 3px;
+    }
+
+    /* ===== DRAG AND DROP ===== */
+    .column-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .column-body.drag-over {
+      background: rgba(230, 57, 70, 0.08);
+      box-shadow: inset 0 0 0 2px rgba(230, 57, 70, 0.6);
+      border-radius: 8px;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.95;
+      transform: rotate(2deg);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5), 0 0 0 2px #e63946;
+      border-radius: 12px;
+      background: #2d2d2d;
+    }
+
+    /* Task cards */
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: #2d2d2d;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #3d3d3d;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: grab;
+      user-select: none;
+      position: relative;
+    }
+
+    .task-card:hover {
+      border-color: #5d5d5d;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .task-card:active {
+      cursor: grabbing;
+    }
+
+    .task-card.idea {
+      border-left: 4px solid #e63946;
+    }
+
+    .task-card.completed-card {
+      opacity: 0.85;
+      border-left: 4px solid #4a4a4a;
+      cursor: default;
+    }
+
+    .task-card.completed-card:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: #3d3d3d;
+    }
+
+    .task-card.dragging {
+      opacity: 0.5;
+      transform: scale(0.95);
+      box-shadow: 0 0 0 2px #e63946;
+      border-color: #e63946;
+      z-index: 100;
+    }
+
+    /* Drag ghost */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.92;
+      transform: rotate(2deg) scale(1.03);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px #e63946;
+      border-radius: 12px;
+      transition: none;
+    }
+
+    /* Drop placeholder */
+    .drop-placeholder {
+      background: rgba(230, 57, 70, 0.1);
+      border: 2px dashed rgba(230, 57, 70, 0.3);
+      border-radius: 12px;
+      min-height: 80px;
+      transition: all 0.2s;
+      margin-bottom: 12px;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .task-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #fff;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .task-meta {
+      font-size: 11px;
+      color: #666;
+    }
+
+    .task-meta span {
+      margin-right: 10px;
+    }
+
+    .task-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      margin-left: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-idea {
+      background: #e63946;
+      color: #fff;
+    }
+
+    .task-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .task-image {
+      width: 80px;
+      height: 55px;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid #3d3d3d;
+      transition: all 0.2s;
+    }
+
+    .task-image:hover {
+      border-color: #e63946;
+      transform: scale(1.05);
+    }
+
+    .task-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 11px;
+    }
+
+    .btn-complete {
+      background: #4a4a4a;
+      color: #fff;
+    }
+
+    .btn-complete:hover {
+      background: #5a5a5a;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: #e63946;
+      border: 1px solid #e63946;
+    }
+
+    .btn-delete:hover {
+      background: #e63946;
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: #555;
+      font-size: 13px;
+    }
+
+    /* ===== FINISHED VIEW ===== */
+    .finished-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 20px 24px;
+    }
+
+    .day-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+
+    .day-box {
+      flex: 1;
+      background: #2d2d2d;
+      border: 2px solid #3d3d3d;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .day-box:hover {
+      border-color: #e63946;
+      background: #363636;
+    }
+
+    .day-box.active {
+      border-color: #e63946;
+      background: #e63946;
+    }
+
+    .day-box .day-name {
+      font-size: 10px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .day-box.active .day-name {
+      color: rgba(255,255,255,0.8);
+    }
+
+    .day-box .day-date {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      margin: 2px 0;
+    }
+
+    .day-box .day-count {
+      font-size: 10px;
+      color: #666;
+    }
+
+    .day-box.active .day-count {
+      color: rgba(255,255,255,0.7);
+    }
+
+    .finished-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .finished-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .finished-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .finished-list::-webkit-scrollbar-thumb {
+      background: #3d3d3d;
+      border-radius: 3px;
+    }
+
+    /* Image modal */
+    .image-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .image-modal.active {
+      display: flex;
+    }
+
+    .image-modal img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 8px;
+    }
+
+    .image-modal-close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: #fff;
+      font-size: 40px;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .image-modal-close:hover {
+      color: #e63946;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top bar with nav -->
+  <div class="top-bar">
+    <h1>ЗАДАЧИ</h1>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="board">Дъска</button>
+      <button class="nav-tab" data-view="finished">Завършени</button>
+    </div>
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-number" id="todoCount">0</div>
+        <div class="stat-label">Задачи</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" id="startedCount">0</div>
+        <div class="stat-label">Започнати</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" id="completedCount">0</div>
+        <div class="stat-label">Готови</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input form -->
+  <div class="add-task-form" id="addTaskForm">
+    <div class="task-input-container">
+      <input type="text" id="taskInput" placeholder="Нова задача...">
+      <div class="pasted-images" id="pastedImages"></div>
+    </div>
+    <div class="checkbox-group">
+      <input type="checkbox" id="isIdea">
+      <label for="isIdea">Идея</label>
+    </div>
+    <button class="btn btn-primary" id="addTaskBtn">Добави</button>
+  </div>
+
+  <!-- BOARD VIEW -->
+  <div class="view active" id="boardView">
+    <div class="board">
+      <div class="column">
+        <div class="column-header">
+          <span>Активни</span>
+          <span class="count" id="todoBadge">0</span>
+        </div>
+        <div class="column-body" id="todoColumn" data-status="todo"></div>
+      </div>
+      <div class="column">
+        <div class="column-header">
+          <span>Започнати</span>
+          <span class="count" id="startedBadge">0</span>
+        </div>
+        <div class="column-body" id="startedColumn" data-status="started"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINISHED VIEW -->
+  <div class="view" id="finishedView">
+    <div class="finished-view">
+      <div class="day-filters" id="dayFilters"></div>
+      <div class="finished-list">
+        <div class="tasks-list" id="completedTasksList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="image-modal" id="imageModal">
+    <span class="image-modal-close">&times;</span>
+    <img id="modalImage" src="" alt="Full size image">
+  </div>
+
+  <script>
+    let tasks = [];
+    let pendingImages = [];
+    let selectedDayFilter = null;
+
+    // Drag state
+    let draggedTask = null;
+    let dragGhost = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let dragSourceStatus = null;
+    let placeholder = null;
+
+    async function loadTasks() {
+      tasks = await window.db.getAllTasks();
+      renderAll();
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleString('bg-BG', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function calculateDuration(start, end) {
+      const diff = new Date(end) - new Date(start);
+      const minutes = Math.floor(diff / 60000);
+      const hours = Math.floor(minutes / 60);
+      const days = Math.floor(hours / 24);
+      if (days > 0) return `${days}д ${hours % 24}ч`;
+      if (hours > 0) return `${hours}ч ${minutes % 60}м`;
+      return `${minutes}м`;
+    }
+
+    function getDateString(date) {
+      const d = new Date(date);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function getDayName(date) {
+      return date.toLocaleDateString('bg-BG', { weekday: 'short' });
+    }
+
+    function getTaskStatus(task) {
+      if (task.completed) return 'completed';
+      if (task.started) return 'started';
+      return 'todo';
+    }
+
+    function updateStats() {
+      const todo = tasks.filter(t => !t.completed && !t.started);
+      const started = tasks.filter(t => !t.completed && t.started);
+      const completed = tasks.filter(t => t.completed);
+
+      document.getElementById('todoCount').textContent = todo.length;
+      document.getElementById('startedCount').textContent = started.length;
+      document.getElementById('completedCount').textContent = completed.length;
+
+      document.getElementById('todoBadge').textContent = todo.length;
+      document.getElementById('startedBadge').textContent = started.length;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderTaskImages(images) {
+      if (!images || images.length === 0) return '';
+      return `<div class="task-images">${images.map(img =>
+        `<div class="task-image" onclick="event.stopPropagation(); openImageModal('${img}')"><img src="${img}" alt=""></div>`
+      ).join('')}</div>`;
+    }
+
+    function taskCardHTML(task, opts = {}) {
+      const draggable = opts.draggable !== false;
+      const showComplete = opts.showComplete !== false;
+      const isCompleted = opts.isCompleted || false;
+
+      return `
+        <div class="task-card ${task.isIdea ? 'idea' : ''} ${isCompleted ? 'completed-card' : ''}"
+             data-task-id="${task.id}"
+             ${draggable && !isCompleted ? 'draggable="true" ondragstart="handleDragStart(event, \'' + task.id + '\')" ondragend="handleDragEnd(event)"' : ''}>
+          <div class="task-header">
+            <div class="task-info">
+              <div class="task-title">
+                ${escapeHtml(task.title)}
+                ${task.isIdea ? '<span class="task-badge badge-idea">Идея</span>' : ''}
+              </div>
+              <div class="task-meta">
+                <span>${formatDate(task.startTime)}</span>
+                ${isCompleted && task.endTime ? `<span>&#10003; ${formatDate(task.endTime)}</span><span>${calculateDuration(task.startTime, task.endTime)}</span>` : ''}
+              </div>
+            </div>
+            <div class="task-actions" onmousedown="event.stopPropagation()">
+              ${showComplete && !isCompleted ? `<button class="btn btn-small btn-complete" onclick="completeTask('${task.id}')">Готово</button>` : ''}
+              <button class="btn btn-small btn-delete" onclick="deleteTask('${task.id}')">Изтрий</button>
+            </div>
+          </div>
+          ${renderTaskImages(task.images)}
+        </div>
+      `;
+    }
+
+    function renderBoard() {
+      const todoCol = document.getElementById('todoColumn');
+      const startedCol = document.getElementById('startedColumn');
+
+      const todoTasks = tasks.filter(t => !t.completed && !t.started);
+      const startedTasks = tasks.filter(t => !t.completed && t.started);
+
+      if (todoTasks.length === 0) {
+        todoCol.innerHTML = '<div class="empty-state">Няма задачи.<br>Добавете една!</div>';
+      } else {
+        todoCol.innerHTML = '<div class="tasks-list">' +
+          todoTasks.map(t => taskCardHTML(t, { showComplete: false })).join('') +
+          '</div>';
+      }
+
+      if (startedTasks.length === 0) {
+        startedCol.innerHTML = '<div class="empty-state">Няма започнати задачи.<br>Преместете задача тук!</div>';
+      } else {
+        startedCol.innerHTML = '<div class="tasks-list">' +
+          startedTasks.map(t => taskCardHTML(t, { showComplete: true })).join('') +
+          '</div>';
+      }
+    }
+
+    function renderDayFilters() {
+      const container = document.getElementById('dayFilters');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const completedTasks = tasks.filter(t => t.completed);
+
+      let html = '';
+      for (let i = 0; i < 8; i++) {
+        const day = new Date(today);
+        day.setDate(day.getDate() - i);
+        const dateStr = getDateString(day);
+        const dayName = i === 0 ? 'Днес' : i === 1 ? 'Вчера' : getDayName(day);
+        const dayNum = day.getDate();
+        const count = completedTasks.filter(t => t.endTime && getDateString(t.endTime) === dateStr).length;
+        const isActive = selectedDayFilter === dateStr;
+
+        html += `
+          <div class="day-box ${isActive ? 'active' : ''}" onclick="filterByDay('${dateStr}')">
+            <div class="day-name">${dayName}</div>
+            <div class="day-date">${dayNum}</div>
+            <div class="day-count">${count} зад.</div>
+          </div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderCompleted() {
+      const list = document.getElementById('completedTasksList');
+      let completedTasks = tasks.filter(t => t.completed);
+
+      if (selectedDayFilter) {
+        completedTasks = completedTasks.filter(t => t.endTime && getDateString(t.endTime) === selectedDayFilter);
+      }
+
+      if (completedTasks.length === 0) {
+        const msg = selectedDayFilter ? 'Няма завършени задачи за този ден.' : 'Няма завършени задачи.';
+        list.innerHTML = `<div class="empty-state">${msg}</div>`;
+      } else {
+        list.innerHTML = completedTasks.map(t =>
+          taskCardHTML(t, { draggable: false, showComplete: false, isCompleted: true })
+        ).join('');
+      }
+    }
+
+    function renderAll() {
+      renderBoard();
+      renderDayFilters();
+      renderCompleted();
+      updateStats();
+    }
+
+    function filterByDay(dateStr) {
+      selectedDayFilter = selectedDayFilter === dateStr ? null : dateStr;
+      renderDayFilters();
+      renderCompleted();
+    }
+
+    // ===== DRAG AND DROP =====
+
+    function handleDragStart(e, taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task || task.completed) return;
+
+      draggedTask = task;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', taskId);
+
+      const card = e.target.closest('.task-card');
+      if (card) {
+        // Create custom ghost element
+        const rect = card.getBoundingClientRect();
+        dragGhost = card.cloneNode(true);
+        dragGhost.classList.add('drag-ghost');
+        dragGhost.style.width = rect.width + 'px';
+        dragGhost.style.height = rect.height + 'px';
+        dragGhost.style.left = '-9999px'; // Move offscreen initially
+        document.body.appendChild(dragGhost);
+        
+        // Use custom ghost for drag image
+        e.dataTransfer.setDragImage(dragGhost, e.clientX - rect.left, e.clientY - rect.top);
+
+        setTimeout(() => {
+          card.classList.add('dragging');
+        }, 0);
+      }
+    }
+
+    function handleDragEnd(e) {
+      draggedTask = null;
+      if (dragGhost) {
+        dragGhost.remove();
+        dragGhost = null;
+      }
+      document.querySelectorAll('.task-card.dragging').forEach(c => c.classList.remove('dragging'));
+      document.querySelectorAll('.column-body').forEach(c => c.classList.remove('drag-over'));
+    }
+
+    document.querySelectorAll('.column-body').forEach(col => {
+      col.addEventListener('dragover', (e) => {
+        e.preventDefault(); // allow drop
+        e.dataTransfer.dropEffect = 'move';
+        col.classList.add('drag-over');
+      });
+
+      col.addEventListener('dragleave', (e) => {
+        col.classList.remove('drag-over');
+      });
+
+      col.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        col.classList.remove('drag-over');
+        
+        const taskId = e.dataTransfer.getData('text/plain');
+        if (!taskId) return;
+
+        const targetStatus = col.dataset.status;
+        const task = tasks.find(t => t.id === taskId);
+        
+        if (task && targetStatus) {
+          let updated = false;
+          if (targetStatus === 'started' && !task.started) {
+            task.started = true;
+            updated = true;
+          } else if (targetStatus === 'todo' && task.started) {
+            task.started = false;
+            updated = true;
+          }
+          
+          if (updated) {
+            await window.db.updateTask(task);
+            renderAll();
+          }
+        }
+      });
+    });
+
+    // ===== TASK ACTIONS =====
+
+    async function addTask() {
+      const input = document.getElementById('taskInput');
+      const isIdea = document.getElementById('isIdea').checked;
+      const title = input.value.trim();
+
+      if (!title && pendingImages.length === 0) return;
+
+      const task = {
+        id: Date.now().toString(),
+        title: title || 'Задача със снимка',
+        isIdea: isIdea,
+        startTime: new Date().toISOString(),
+        endTime: null,
+        completed: false,
+        started: false,
+        images: [...pendingImages]
+      };
+
+      await window.db.addTask(task);
+      tasks.push(task);
+      renderAll();
+
+      input.value = '';
+      document.getElementById('isIdea').checked = false;
+      pendingImages = [];
+      renderPastedImages();
+    }
+
+    async function completeTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.completed = true;
+        task.endTime = new Date().toISOString();
+        await window.db.updateTask(task);
+        renderAll();
+      }
+    }
+
+    async function deleteTask(id) {
+      await window.db.deleteTask(id);
+      tasks = tasks.filter(t => t.id !== id);
+      renderAll();
+    }
+
+    // ===== IMAGE HANDLING =====
+
+    function renderPastedImages() {
+      const container = document.getElementById('pastedImages');
+      if (pendingImages.length === 0) { container.innerHTML = ''; return; }
+      container.innerHTML = pendingImages.map((img, i) => `
+        <div class="pasted-image-preview">
+          <img src="${img}" alt="">
+          <button class="remove-image" onclick="removePendingImage(${i})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removePendingImage(index) {
+      pendingImages.splice(index, 1);
+      renderPastedImages();
+    }
+
+    function openImageModal(src) {
+      document.getElementById('modalImage').src = src;
+      document.getElementById('imageModal').classList.add('active');
+    }
+
+    // Paste images
+    document.addEventListener('paste', async (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          const reader = new FileReader();
+          reader.onload = (ev) => { pendingImages.push(ev.target.result); renderPastedImages(); };
+          reader.readAsDataURL(file);
+        }
+      }
+    });
+
+    // ===== NAV =====
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.view + 'View').classList.add('active');
+
+        // Show/hide input form on board view only
+        document.getElementById('addTaskForm').style.display =
+          btn.dataset.view === 'board' ? 'flex' : 'none';
+      });
+    });
+
+    document.getElementById('addTaskBtn').addEventListener('click', addTask);
+    document.getElementById('taskInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+    document.getElementById('imageModal').addEventListener('click', () => {
+      document.getElementById('imageModal').classList.remove('active');
+    });
+
+    loadTasks();
+  </script>
+</body>
+</html>

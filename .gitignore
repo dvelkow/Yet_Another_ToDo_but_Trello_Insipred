@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist2/
+dist3/
+out/
+build/
+
+# Electron builder
+*.exe
+*.blockmap
+*.yml
+!package.json
+
+# Database
+*.db
+*.db-journal
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment / secrets
+.env
+.env.*
